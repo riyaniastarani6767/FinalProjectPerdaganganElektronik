@@ -18,14 +18,15 @@ Backend Flask harus berjalan di http://localhost:5000. Jika backend memakai port
 | File | Fungsi |
 |---|---|
 | `src/main.js` | Start aplikasi dan daftar halaman (router) |
-| `src/App.vue` | Header, sidebar 4 menu, layout |
-| `src/api.js` | Koneksi ke backend Flask, data bersama, format angka, nama fitur |
+| `src/App.vue` | Header, sidebar 3 menu, layout |
+| `src/api.js` | Koneksi ke backend (dengan token login), unggah dan unduh per potongan, format angka |
+| `src/auth.js` | Status login dan token |
 | `src/style.css` | Gaya dasar Tailwind dan kelas bersama (kartu, tombol) |
 | `src/pages/Dashboard.vue` | Dashboard BI: KPI, tren, pendapatan hilang, channel, negara, segmen |
 | `src/pages/UnggahData.vue` | Unggah CSV, preview 10 data, preprocessing, unduh data bersih |
-| `src/pages/Prediksi.vue` | Form 10 isian, pilih model, hasil prediksi dan 3 alasan SHAP |
-| `src/pages/Evaluasi.vue` | Metrik kedua model, baseline, confusion matrix, SHAP |
-| `src/components/` | LineChart, BarChart, DonutChart, ConfusionMatrix |
+| `src/pages/Login.vue` | Halaman masuk |
+| `src/pages/Prediksi.vue` | Form isian, pilih model, hasil prediksi, 3 alasan SHAP, dan pengujian model |
+| `src/components/` | LineChart, BarChart, PieChart, Gauge, ConfusionMatrix, PengujianModel, Tooltip |
 
 ## Deploy ke Vercel
 

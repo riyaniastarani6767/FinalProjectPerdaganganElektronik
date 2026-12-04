@@ -1,20 +1,28 @@
 import { reactive } from 'vue'
+import { auth, logout } from './auth'
 
 // ===== Koneksi ke backend Flask =====
 export const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '')
 
 async function panggil(method, path, body) {
-  const res = await fetch(API + path, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined
-  })
+  const headers = { Authorization: 'Bearer ' + auth.token }
+  if (body) headers['Content-Type'] = 'application/json'
+  const res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined })
   const data = await res.json().catch(() => ({}))
+  if (res.status === 401 && path !== '/api/login') {
+    // token habis masa berlakunya: kembali ke halaman login
+    logout()
+    if (window.location.pathname !== '/login') window.location.href = '/login'
+  }
   if (!res.ok) throw new Error(data.error || `Terjadi kesalahan (${res.status})`)
   return data
 }
 
+// Batas ukuran satu request ke Vercel sekitar 4,5 MB, jadi file dikirim per potongan 3 MB
+const UKURAN_POTONGAN = 3 * 1024 * 1024
+
 export const api = {
+  login: (username, password) => panggil('POST', '/api/login', { username, password }),
   status: () => panggil('GET', '/api/status'),
   dashboard: () => panggil('GET', '/api/dashboard'),
   pakaiBawaan: () => panggil('POST', '/api/dataset/bawaan'),
@@ -22,28 +30,43 @@ export const api = {
   evaluasi: () => panggil('GET', '/api/evaluasi'),
   opsi: () => panggil('GET', '/api/opsi'),
   prediksi: (model, data) => panggil('POST', '/api/predict', { model, data }),
-  downloadUrl: (id) => `${API}/api/download/${id}`,
 
-  // Unggah file: minta alamat unggah, kirim file, lalu minta backend memeriksa isinya
-  async unggah(file) {
-    const awal = await panggil('POST', '/api/upload/start', { nama_file: file.name })
-    const t = awal.target
-    const form = new FormData()
-    form.append('cacheControl', '3600')
-    form.append('', file)
-    const res = await fetch(t.relative ? API + t.url : t.url, { method: t.method, body: form })
-    if (!res.ok) throw new Error('Gagal mengunggah file')
-    return panggil('POST', '/api/upload/inspect', { path: awal.path, nama_file: file.name })
+  // Unggah file: kirim isi file per potongan, lalu minta backend memeriksa isinya
+  async unggah(file, kemajuan = () => {}) {
+    const { id } = await panggil('POST', '/api/upload/mulai', { nama_file: file.name })
+    const teks = await file.text()
+    const jumlah = Math.max(1, Math.ceil(teks.length / UKURAN_POTONGAN))
+    for (let ke = 0; ke < jumlah; ke++) {
+      await panggil('POST', '/api/upload/bagian', { id, ke, isi: teks.slice(ke * UKURAN_POTONGAN, (ke + 1) * UKURAN_POTONGAN) })
+      kemajuan(Math.round(((ke + 1) / jumlah) * 100))
+    }
+    return panggil('POST', '/api/upload/inspect', { id, nama_file: file.name })
+  },
+
+  // Unduh data bersih: diambil per bagian 20.000 baris, lalu digabung menjadi satu file CSV
+  async unduh(id) {
+    let isi = ''
+    let nama = 'data_bersih.csv'
+    for (let bagian = 0, total = 1; bagian < total; bagian++) {
+      const j = await panggil('GET', `/api/download/${id}?bagian=${bagian}`)
+      isi += j.csv
+      total = j.total_bagian
+      nama = j.nama
+    }
+    const url = URL.createObjectURL(new Blob([isi], { type: 'text/csv' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = nama
+    a.click()
+    URL.revokeObjectURL(url)
   }
 }
-
-// Nama yang tampil di sapaan "Selamat datang" pada bagian atas aplikasi
-export const NAMA_PENGGUNA = 'Ayu'
 
 // ===== Data bersama antarhalaman =====
 export const store = reactive({
   dataset: null, // dataset aktif (data bawaan atau hasil unggahan)
   async muatStatus() {
+    if (!auth.masuk) return
     try { this.dataset = (await api.status()).dataset } catch { this.dataset = null }
   }
 })

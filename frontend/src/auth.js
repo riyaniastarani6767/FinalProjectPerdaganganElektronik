@@ -1,26 +1,22 @@
-// Login sederhana untuk demo: satu akun tetap untuk kelompok.
-// Catatan: pengecekan dilakukan di browser, jadi ini hanya pembatas tampilan, bukan pengamanan sungguhan.
+// Login lewat backend: password dicek di server (koleksi pengguna di MongoDB),
+// lalu browser menyimpan token yang dikirim di setiap permintaan ke backend.
 import { reactive } from 'vue'
 
-// Ganti username dan password di sini jika perlu
-export const AKUN = { username: 'ayu', password: 'peib2026' }
+const KUNCI = 'hotelguard_sesi'
 
-const KUNCI = 'hotelguard_masuk'
-
-function bacaStatus() {
-  try { return localStorage.getItem(KUNCI) === '1' } catch { return false }
+function bacaSesi() {
+  try { return JSON.parse(localStorage.getItem(KUNCI)) || null } catch { return null }
 }
 
-export const auth = reactive({ masuk: bacaStatus() })
+const sesi = bacaSesi()
+export const auth = reactive({ masuk: !!sesi, token: sesi?.token || '', nama: sesi?.nama || '' })
 
-export function login(username, password) {
-  if (username.trim() !== AKUN.username || password !== AKUN.password) return false
-  auth.masuk = true
-  try { localStorage.setItem(KUNCI, '1') } catch { /* status hanya tersimpan selama tab terbuka */ }
-  return true
+export function simpanSesi(token, nama) {
+  Object.assign(auth, { masuk: true, token, nama })
+  try { localStorage.setItem(KUNCI, JSON.stringify({ token, nama })) } catch { /* sesi hanya berlaku selama tab terbuka */ }
 }
 
 export function logout() {
-  auth.masuk = false
+  Object.assign(auth, { masuk: false, token: '', nama: '' })
   try { localStorage.removeItem(KUNCI) } catch { /* abaikan */ }
 }

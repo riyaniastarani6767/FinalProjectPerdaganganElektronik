@@ -2,9 +2,9 @@
 // Layout utama: sidebar gelap di kiri, bar sapaan di atas, isi halaman di kanan
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { NAMA_PENGGUNA, store } from './api'
+import { store } from './api'
 import Tooltip from './components/Tooltip.vue'
-import { logout } from './auth'
+import { auth, logout } from './auth'
 
 const route = useRoute()
 const aktif = (to) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
@@ -65,7 +65,7 @@ function keluar() {
     <div class="flex-1 min-w-0 flex flex-col gap-4">
       <header class="bg-white rounded-[14px] px-5 md:px-6 py-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
-          <h1 class="text-xl font-bold">Selamat datang, {{ NAMA_PENGGUNA }}</h1>
+          <h1 class="text-xl font-bold">Selamat datang, {{ auth.nama }}</h1>
           <p class="text-[12.5px] text-teks-redup mt-0.5 capitalize">{{ tanggal }}</p>
         </div>
         <button type="button" class="md:hidden btn-garis min-h-[36px] px-3.5" @click="keluar">Keluar</button>

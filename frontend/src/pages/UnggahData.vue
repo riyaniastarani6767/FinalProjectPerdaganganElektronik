@@ -28,7 +28,8 @@ async function pilih(file) {
   if (!file.name.toLowerCase().endsWith('.csv')) { error.value = 'File harus berformat CSV.'; return }
   sibuk.value = 'Mengunggah dan membaca file...'
   try {
-    inspeksi.value = await api.unggah(file)
+    inspeksi.value = await api.unggah(file, (p) => { sibuk.value = `Mengunggah file... ${p}%` })
+    sibuk.value = 'Membaca file...'
     jenis.value = inspeksi.value.jenis
     if (jenis.value === 'bersih') {
       langkah.value = 4
@@ -57,6 +58,12 @@ async function kembaliBawaan() {
   await api.pakaiBawaan()
   await store.muatStatus()
   ulang()
+}
+
+async function unduh() {
+  sibuk.value = 'Menyiapkan file...'
+  error.value = ''
+  try { await api.unduh(dataset.value.id) } catch (e) { error.value = e.message } finally { sibuk.value = '' }
 }
 
 const tampil = (v) => (v === null || v === undefined ? 'NaN' : v)
@@ -167,7 +174,7 @@ const tampil = (v) => (v === null || v === undefined ? 'NaN' : v)
       <div class="bg-pink-muda rounded-md p-3.5 flex flex-col"><span class="text-xs text-pink-tua">Proporsi batal</span><strong class="text-base">{{ persen(dataset.persen_batal, 1) }}</strong></div>
     </div>
     <div class="flex gap-2.5 flex-wrap">
-      <a :href="api.downloadUrl(dataset.id)" class="btn-garis">Unduh data bersih (CSV)</a>
+      <button class="btn-garis" :disabled="!!sibuk" @click="unduh">{{ sibuk === 'Menyiapkan file...' ? sibuk : 'Unduh data bersih (CSV)' }}</button>
       <RouterLink to="/" class="btn-ungu">Lihat di Dashboard</RouterLink>
       <RouterLink to="/prediksi" class="btn-pink">Lanjut ke Prediksi</RouterLink>
       <button class="btn text-teks-sedang underline font-medium" @click="ulang">Unggah file lain</button>

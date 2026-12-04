@@ -1,18 +1,28 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { login } from '../auth'
+import { api } from '../api'
+import { simpanSesi } from '../auth'
 
 const router = useRouter()
 const username = ref('')
 const password = ref('')
 const lihat = ref(false)
 const error = ref('')
+const sibuk = ref(false)
 
-function masuk() {
+async function masuk() {
   error.value = ''
-  if (login(username.value, password.value)) router.replace('/')
-  else error.value = 'Username atau password salah.'
+  sibuk.value = true
+  try {
+    const hasil = await api.login(username.value, password.value)
+    simpanSesi(hasil.token, hasil.nama)
+    router.replace('/')
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    sibuk.value = false
+  }
 }
 const isian = 'min-h-[44px] w-full border border-garis rounded-[10px] px-3 text-sm text-teks bg-white focus:outline-none focus:border-ungu'
 </script>
@@ -43,7 +53,7 @@ const isian = 'min-h-[44px] w-full border border-garis rounded-[10px] px-3 text-
       </label>
 
       <p v-if="error" class="text-sm text-pink-tua -mt-2">{{ error }}</p>
-      <button type="submit" class="btn-ungu min-h-[46px] w-full text-sm">Masuk</button>
+      <button type="submit" class="btn-ungu min-h-[46px] w-full text-sm" :disabled="sibuk">{{ sibuk ? 'Memeriksa...' : 'Masuk' }}</button>
       <p class="sub text-center">Kelompok 3 · Perdagangan Elektronik dan Intelligent Bisnis</p>
     </form>
   </div>
