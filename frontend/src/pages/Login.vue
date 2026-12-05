@@ -54,7 +54,7 @@ const isian = 'min-h-[44px] w-full border border-garis rounded-[10px] px-3 text-
 
       <p v-if="error" class="text-sm text-pink-tua -mt-2">{{ error }}</p>
       <button type="submit" class="btn-ungu min-h-[46px] w-full text-sm" :disabled="sibuk">{{ sibuk ? 'Memeriksa...' : 'Masuk' }}</button>
-      <p class="sub text-center">Kelompok 3 · Perdagangan Elektronik dan Intelligent Bisnis</p>
+      <p class="sub text-center"> Perdagangan Elektronik dan Intelligent Bisnis</p>
     </form>
   </div>
 </template>

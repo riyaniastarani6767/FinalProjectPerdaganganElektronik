@@ -163,8 +163,8 @@ const tampil = (v) => (v === null || v === undefined ? 'NaN' : v)
       <div class="flex flex-col gap-1">
         <strong class="text-xl">Data ini sudah bersih</strong>
         <span class="text-sm text-teks-sedang">{{ jenis === 'bersih'
-          ? 'File ini terdeteksi sudah dipreprocessing, jadi langkah preview dan preprocessing dilewati. Selanjutnya data siap masuk ke analisis.'
-          : 'Preprocessing selesai. Selanjutnya data siap masuk ke analisis di Dashboard dan Prediksi.' }}</span>
+          ? 'File ini terdeteksi sudah dipreprocessing, jadi langkah preview dan preprocessing dilewati. Dashboard sekarang memakai data ini, sedangkan Prediksi tetap memakai model hasil pelatihan.'
+          : 'Preprocessing selesai. Dashboard sekarang memakai data ini, sedangkan Prediksi tetap memakai model hasil pelatihan.' }}</span>
       </div>
     </div>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
